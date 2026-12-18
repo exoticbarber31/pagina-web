@@ -1,0 +1,14 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b0b"><link rel="icon" href="img/logo.jpg"><meta name="description" content="Reserva tu cita en Exotic Barber: corte y barba desde tu celular."><link rel="stylesheet" href="css/style.css"><title>Exotic Barber · Reserva tu cita</title></head><body><header class="navbar"><a class="navbar__brand" href="index.html"><img src="img/logo.jpg" alt="Exotic Barber"><span>Exotic Barber</span></a><nav class="navbar__links"><a href="index.html" class="active">Reservar</a><a href="info.html">Información</a><a href="info.html#cortes">Cortes</a><a href="admin.html">Barberos</a></nav></header>
+<section class="hero"><div><h1>Sé tu mejor versión</h1><p>Corte y barba con cita. Reserva desde tu celular en un minuto.</p><a class="btn btn--hero" href="#reservar">Reservar ahora</a></div></section>
+<main class="container"><div id="reservar" class="booking"><h2>Reserva tu cita</h2><div id="mine" class="card" hidden></div>
+<section class="step"><h3 class="step__title"><span class="step__num">1</span>Servicio</h3><div id="svc" class="grid"></div><p class="note">Cejas incluidas en cualquier servicio.</p></section>
+<section id="s2" class="step" hidden><h3 class="step__title"><span class="step__num">2</span>Día</h3><div id="days" class="grid"></div></section>
+<section id="s3" class="step" hidden><h3 class="step__title"><span class="step__num">3</span>Barbero</h3><div id="barbers" class="grid"></div></section>
+<section id="s4" class="step" hidden><h3 class="step__title"><span class="step__num">4</span>Hora</h3><div id="hours" class="grid"></div></section>
+<section id="s5" class="step" hidden><div id="book"><h3 class="step__title"><span class="step__num">5</span>Tus datos</h3>
+<input id="name" placeholder="Tu nombre" autocomplete="name"><input id="phone" type="tel" placeholder="Tu móvil" autocomplete="tel">
+<input id="bday" type="date" aria-label="Fecha de nacimiento"><small>Fecha de nacimiento (no se puede cambiar después). Tu corte de cumpleaños va por la casa.</small><input id="hp" class="hp" tabindex="-1" autocomplete="off">
+<label class="note"><input id="ok" type="checkbox">Acepto que Exotic Barber guarde mi nombre y móvil para gestionar mi cita.</label><p id="msg" class="msg"></p><button id="go" class="btn">Reservar</button></div></section></div></main>
+<footer class="footer">Exotic Barber · Carrera 4 # 15DN-16 · Barbería profesional desde 2022<br><a href="https://www.instagram.com/exoticbarber31" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@exoctic.barber" target="_blank" rel="noopener">TikTok</a> · <a href="admin.html">Acceso barberos</a></footer>
+<script type="module" src="js/client.js"></script>
+</body></html>

@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore { match /databases/{db}/documents {
+  function staff() { return request.auth != null && exists(/databases/$(db)/documents/staff/$(request.auth.uid)); }
+  function owner() { return staff() && get(/databases/$(db)/documents/staff/$(request.auth.uid)).data.role == 'owner'; }
+  function okDate(d) { return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+  function okTime(t) { return t is string && t.matches('^[0-9]{2}:[0-9]{2}$'); }
+  function slotId(r) { return r.barberId + '_' + r.date + '_' + r.start.replace(':', ''); }
+  match /staff/{uid} { allow read: if request.auth != null && (request.auth.uid == uid || owner()); allow write: if owner(); }
+  match /config/{d} { allow read: if true; allow write: if owner(); }
+  // busy: solo datos no personales. Crear sobre un id existente cuenta como update => no hay doble reserva.
+  match /busy/{id} {
+    allow read: if true;
+    allow create: if staff() || (request.resource.data.keys().hasOnly(['barberId','date','start','type','apptId'])
+      && request.resource.data.type == 'appt' && request.resource.data.barberId is string && request.resource.data.barberId.size() <= 30
+      && okDate(request.resource.data.date) && okTime(request.resource.data.start)
+      && id == slotId(request.resource.data)
+      && existsAfter(/databases/$(db)/documents/appointments/$(request.resource.data.apptId)));
+    allow update: if staff();
+    // el cliente solo libera el hueco si borra su cita en la misma operación
+    allow delete: if staff() || !existsAfter(/databases/$(db)/documents/appointments/$(resource.data.apptId));
+  }
+  match /appointments/{id} {
+    allow create: if staff() || (request.resource.data.keys().hasOnly(['barberId','date','start','service','name','phone','source','createdAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+      && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{7,15}$') && request.resource.data.source == 'web'
+      && request.resource.data['service'] in ['corte','barba'] && okDate(request.resource.data.date) && okTime(request.resource.data.start)
+      && request.resource.data.barberId is string && request.resource.data.barberId.size() <= 30
+      && existsAfter(/databases/$(db)/documents/busy/$(request.resource.data.barberId + '_' + request.resource.data.date + '_' + request.resource.data.start.replace(':', ''))));
+    allow read, update: if staff();
+    // el id es un código aleatorio imposible de adivinar; solo quien reservó lo conoce
+    allow delete: if true;
+  }
+  match /customers/{phone} {
+    allow create: if phone.matches('^[0-9]{7,15}$') && request.resource.data.keys().hasOnly(['name','birthday']) && request.resource.data.name is string && request.resource.data.name.size() <= 60 && okDate(request.resource.data.birthday);
+    allow read, update, delete: if staff();
+  }
+  match /reviews/{id} {
+    allow read: if true;
+    allow create: if request.resource.data.keys().hasOnly(['name','rating','text','createdAt'])
+      && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40
+      && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+      && request.resource.data.text is string && request.resource.data.text.size() <= 300
+      && request.resource.data.createdAt == request.time;
+    allow update: if false;
+    allow delete: if owner();
+  }
+}}

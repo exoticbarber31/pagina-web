@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Panel · Exotic Barber</title>
+<link rel="icon" href="img/logo.jpg"><link rel="stylesheet" href="css/style.css"></head><body>
+<header class="navbar"><a class="navbar__brand" href="index.html"><img src="img/logo.jpg" alt=""><span>Panel</span></a><nav class="navbar__links"><a href="index.html">← Ver sitio</a></nav></header><main class="container">
+<form id="login"><h2>Ingresar</h2><input id="em" placeholder="Usuario" autocapitalize="none" required><input id="pw" type="password" placeholder="Contraseña" required><p id="lmsg" class="msg"></p><button class="btn">Entrar</button></form>
+<div id="panel" hidden><h2>Agenda</h2><input id="date" type="date"><div id="tabs" class="tabs"></div>
+<p><button id="blockDay" class="btn s g">Bloquear día</button><button id="unblockDay" class="btn s g">Desbloquear día</button><button id="toggle" class="btn s" hidden></button><button id="always" class="btn s g" hidden></button><button id="cancelDay" class="btn s g">Cancelar día y avisar</button></p>
+<div id="dayList"></div><div id="own" hidden>Cierre este día <input id="close" type="time"><button id="saveClose" class="btn s">Guardar cierre</button></div><div id="slots"></div>
+<h2>Recordatorios de mañana</h2><div id="rem"></div>
+<h2>Cumpleaños de la semana</h2><div id="bday"></div>
+<h2>Hace tiempo que no vienen</h2><button id="goneBtn" class="btn g">Ver lista</button><div id="gone"></div>
+<div id="owner" hidden><h2>Precios y horario general</h2>Corte<input id="pc" type="number"> Corte + barba<input id="pb" type="number"> Duración (min)<input id="du" type="number"> Abre<input id="op" type="time"> Cierra<input id="cl" type="time"><button id="save" class="btn">Guardar</button><p id="cmsg" class="msg"></p>
+<h2>Barberos</h2><div id="bl"></div><input id="bn" placeholder="Nombre"><input id="bu" placeholder="Usuario" autocapitalize="none"><input id="bp" type="text" placeholder="Contraseña (mín. 6)"><button id="addB" class="btn g">Agregar barbero</button><h2>Reseñas</h2><div id="revs"></div></div>
+<button id="pwd" class="btn g">Cambiar mi contraseña</button><button id="out" class="btn g">Salir</button></div></main><script type="module" src="js/admin.js"></script></body></html>
