@@ -1,4 +1,8 @@
 import {db,fs,au,auth,$,cop,iso,getConfig,slots,activeBarbers,busyId,DOM,secApp} from "./lib.js";
+const ampm=t=>{const[h,m]=t.split(":").map(Number);return `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`}; // solo para mostrar; por dentro la hora sigue en 24 h
+const fecha=d=>new Date(d+"T12:00:00").toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"}); // solo para mostrar
+
+
 let C,date=iso(new Date()),bid,me,cust={};const col=n=>fs.collection(db,n),D=(n,i)=>fs.doc(db,n,i),own=()=>me.role=="owner";
 const wa=p=>"https://wa.me/"+(p.length==10?"57"+p:p),cfg=d=>fs.setDoc(D("config","shop"),d,{merge:true}),re=async()=>{C=await getConfig();load()};
 $("#login").onsubmit=e=>{e.preventDefault();const u=$("#em").value.trim().toLowerCase();au.signInWithEmailAndPassword(auth,u.includes("@")?u:u+DOM,$("#pw").value).catch(()=>$("#lmsg").textContent="Usuario o contraseña incorrectos")};
@@ -19,12 +23,12 @@ async function load(){const o=own(),bs=o?C.barbers:C.barbers.filter(b=>b.id==me.
  const box=$("#slots");box.innerHTML="";
  for(const t of slots(C,date)){const x=busy[t],a=x&&ap[x.apptId],r=document.createElement("div");r.className="row "+(x?(x.type=="block"?"block":"busy"):"");
   const cake=a&&cust[a.phone]?.birthday?.slice(5)==date.slice(5)?" 🎂 cumpleaños":"";
-  r.innerHTML=`<b>${t}</b><span>${a?`${a.name}${cake} · ${C.services[a.service]?.name||""} ${a.phone.length>6?`<a style="color:#d9a74a" href="${wa(a.phone)}">${a.phone}</a>`:""}`:x?"Bloqueado":"Libre"}</span><span></span>`;
+  r.innerHTML=`<b>${ampm(t)}</b><span>${a?`${a.name}${cake} · ${C.services[a.service]?.name||""} ${a.phone.length>6?`<a style="color:#d9a74a" href="${wa(a.phone)}">${a.phone}</a>`:""}`:x?"Bloqueado":"Libre"}</span><span></span>`;
   const act=r.lastChild,btn=(l,f,g)=>{const e=document.createElement("button");e.className="btn s "+(g?"g":"");e.textContent=l;e.onclick=async()=>{await f();load()};act.append(e)};
   if(!x){btn("+ Cita",()=>add(t));btn("Bloquear",()=>put(t,"block"),1)}else btn(a?"Anular":"Desbloquear",()=>del(t,x),1);box.append(r)}
  const tm=new Date();tm.setDate(tm.getDate()+1);const tq=await fs.getDocs(fs.query(col("appointments"),fs.where("date","==",iso(tm)),fs.where("barberId","==",bid)));
  const list=tq.docs.map(d=>d.data()).filter(a=>a.phone.length>6).sort((a,b)=>a.start>b.start?1:-1);
- $("#rem").innerHTML=list.map(a=>`<div class="row"><span>${a.start} · ${a.name}</span><a class="btn s" href="${wa(a.phone)}?text=${encodeURIComponent(`Hola ${a.name}, te recordamos tu cita mañana a las ${a.start} en Exotic Barber. ¿Nos confirmas? 💈`)}">Avisar</a></div>`).join("")||"<p>Sin citas mañana.</p>";
+ $("#rem").innerHTML=list.map(a=>`<div class="row"><span>${ampm(a.start)} · ${a.name}</span><a class="btn s" href="${wa(a.phone)}?text=${encodeURIComponent(`Hola ${a.name}, te recordamos tu cita mañana a las ${ampm(a.start)} en Exotic Barber. ¿Nos confirmas? 💈`)}">Avisar</a></div>`).join("")||"<p>Sin citas mañana.</p>";
   extra();revs();
  if(o){$("#bl").innerHTML="";C.barbers.forEach(b=>{const r=document.createElement("div");r.className="row";r.innerHTML=`<span>${b.name}</span>`;if(b.id!=me.barberId){const e=document.createElement("button");e.className="btn s g";e.textContent="Quitar";e.onclick=()=>rmB(b);r.append(e)}$("#bl").append(r)})}}
 const put=(t,type)=>fs.setDoc(D("busy",busyId(bid,date,t)),{barberId:bid,date,start:t,type});
@@ -62,8 +66,8 @@ $("#goneBtn").onclick=async()=>{const today=iso(new Date()),last={},future=new S
 /* ===== CANCELAR DÍA Y AVISAR A LOS CLIENTES ===== */
 $("#cancelDay").onclick=async()=>{const s=await fs.getDocs(fs.query(col("appointments"),fs.where("date","==",date),fs.where("barberId","==",bid)));
  const L=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.start>b.start?1:-1),box=$("#dayList");
- const txt=a=>`Hola ${a.name}, lamentamos avisarte que el ${date} no podremos atenderte (tu cita de las ${a.start}). Te pedimos disculpas. Puedes reservar otro día en nuestra página. 🙏`;
- box.innerHTML=`<p class="msg">${L.length} cita(s) ese día. Avisa a cada cliente (toca "Avisar" y envía) y luego pulsa el botón final.</p>`+L.map(a=>`<div class="row"><span>${a.start} · ${a.name}</span>${a.phone.length>6?`<a class="btn s" href="${link(a.phone,txt(a))}">Avisar</a>`:"<span>sin teléfono</span>"}</div>`).join("")+`<button id="doCancel" class="btn">Anular citas y bloquear el día</button>`;
+ const txt=a=>`Hola ${a.name}, lamentamos avisarte que el ${fecha(date)} no podremos atenderte (tu cita de las ${ampm(a.start)}). Te pedimos disculpas. Puedes reservar otro día en nuestra página. 🙏`;
+ box.innerHTML=`<p class="msg">${L.length} cita(s) ese día. Avisa a cada cliente (toca "Avisar" y envía) y luego pulsa el botón final.</p>`+L.map(a=>`<div class="row"><span>${ampm(a.start)} · ${a.name}</span>${a.phone.length>6?`<a class="btn s" href="${link(a.phone,txt(a))}">Avisar</a>`:"<span>sin teléfono</span>"}</div>`).join("")+`<button id="doCancel" class="btn">Anular citas y bloquear el día</button>`;
  $("#doCancel").onclick=async()=>{if(!confirm("¿Anular estas citas y bloquear todo el día?"))return;const b=fs.writeBatch(db);
   L.forEach(a=>b.delete(D("appointments",a.id)));slots(C,date).forEach(t=>b.set(D("busy",busyId(bid,date,t)),{barberId:bid,date,start:t,type:"block"}));
   await b.commit();box.innerHTML="";load()}};
