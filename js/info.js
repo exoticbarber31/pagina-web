@@ -1,5 +1,5 @@
 import {getConfig,cop,$,db,fs} from "./lib.js";import {SHOP,CUTS_FOLDER_ID} from "./config.js";
-const f=t=>{const[h,m]=t.split(":");return ((h%12)||12)+":"+m+(h<12?" am":" pm")},C=await getConfig();
+const f=t=>{const[h,m]=t.split(":");return ((h%12)||12)+":"+m+(h<12?" AM":" PM")},C=await getConfig();
 $("#hours").textContent=`Todos los días ${f(C.open)} – ${f(C.close)}`;$("#pause").textContent=`Pausa de almuerzo ${f(C.breakStart)} – ${f(C.breakEnd)}`;
 $("#prices").innerHTML=Object.values(C.services).map(s=>`<li><span>${s.name}</span><b>${cop(s.price)}</b></li>`).join("");
 $("#wa").href="https://wa.me/"+SHOP.whatsapp;
