@@ -36,6 +36,8 @@ const hora = (t) => {
 };
 const dia = (d) => new Date(`${d}T12:00:00-05:00`).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
 
+const h12 = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+
 (async () => {
   const today = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); // fecha en Colombia
   const snap = await db.collection("appointments").where("date", ">=", today).get();
@@ -46,7 +48,7 @@ const dia = (d) => new Date(`${d}T12:00:00-05:00`).toLocaleDateString("es-CO", {
     const tel = a.phone && a.phone.length > 6 ? a.phone : "sin teléfono";
     if (!a.notifiedNew) {
       let ok = true;
-      if (a.source === "web") for (const c of targets) ok = (await send(c, `🆕 Nueva cita\n${a.name}\n${a.date} a las ${a.start}\nTel: ${tel}`)) && ok;
+      if (a.source === "web") for (const c of targets) ok = (await send(c, `🆕 Nueva cita\n${a.name}\n${dia(a.date)} a las ${h12(a.start)}\nTel: ${tel}`)) && ok;
       if (ok) {
         upd.notifiedNew = true;
         if (a.source === "web") await speak(a.barberId, `Nueva cita. ${a.name}, el ${dia(a.date)}, a las ${hora(a.start)}.`);
@@ -55,7 +57,7 @@ const dia = (d) => new Date(`${d}T12:00:00-05:00`).toLocaleDateString("es-CO", {
     const mins = (new Date(`${a.date}T${a.start}:00-05:00`) - Date.now()) / 6e4;
     if (!a.notifiedRem && mins > 0 && mins <= REM_MIN + 10) {
       let ok = true;
-      for (const c of targets) ok = (await send(c, `⏰ En ${Math.round(mins)} min: ${a.name} (${a.start})\nTel: ${tel}`)) && ok;
+      for (const c of targets) ok = (await send(c, `⏰ En ${Math.round(mins)} min: ${a.name} (${h12(a.start)})\nTel: ${tel}`)) && ok;
       if (ok) upd.notifiedRem = true;
     }
     if (Object.keys(upd).length) await d.ref.update(upd);
