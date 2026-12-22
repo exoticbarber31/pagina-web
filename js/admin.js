@@ -1,6 +1,8 @@
 import {db,fs,au,auth,$,cop,iso,getConfig,slots,activeBarbers,busyId,DOM,secApp} from "./lib.js";
 const ampm=t=>{const[h,m]=t.split(":").map(Number);return `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`}; // solo para mostrar; por dentro la hora sigue en 24 h
 const fecha=d=>new Date(d+"T12:00:00").toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"}); // solo para mostrar
+const setT=(sel,v)=>{const s=$(sel);if(![...s.options].some(o=>o.value==v))s.add(new Option(ampm(v),v));s.value=v}; // listas de hora siempre en AM/PM
+for(const sel of["#op","#cl","#close"]){const s=$(sel);for(let m=300;m<1440;m+=15){const v=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");s.add(new Option(ampm(v),v))}}
 
 
 let C,date=iso(new Date()),bid,me,cust={};const col=n=>fs.collection(db,n),D=(n,i)=>fs.doc(db,n,i),own=()=>me.role=="owner";
@@ -16,7 +18,7 @@ async function load(){const o=own(),bs=o?C.barbers:C.barbers.filter(b=>b.id==me.
  $("#owner").hidden=$("#own").hidden=!o;$("#tabs").innerHTML="";
  bs.forEach(b=>{const x=document.createElement("button");x.className="btn s "+(b.id==bid?"":"g");x.textContent=b.name+(activeBarbers(C,date).some(a=>a.id==b.id)?"":" (inactivo)");x.onclick=()=>{bid=b.id;load()};$("#tabs").append(x)});
  const cb=bs.find(x=>x.id==bid);$("#toggle").hidden=!o||cb.always;$("#always").hidden=!o||cb.id==me.barberId;$("#always").textContent=cb.always?"Solo días elegidos":"Habilitar todos los días";$("#toggle").textContent=(C.extraDates?.[bid]||[]).includes(date)?"Desactivar este día":"Activar este día";
- $("#close").value=C.overrides?.[date]?.close||C.close;
+ setT("#close",C.overrides?.[date]?.close||C.close);
  const q=n=>fs.getDocs(fs.query(col(n),fs.where("date","==",date),fs.where("barberId","==",bid)));
  if(!Object.keys(cust).length)(await fs.getDocs(col("customers"))).forEach(d=>cust[d.id]=d.data());
  const busy={},ap={};(await q("busy")).forEach(d=>busy[d.data().start]=d.data());(await q("appointments")).forEach(d=>ap[d.id]=d.data());
@@ -42,7 +44,7 @@ $("#unblockDay").onclick=async()=>{const s=await fs.getDocs(fs.query(col("busy")
 $("#toggle").onclick=async()=>{const on=(C.extraDates?.[bid]||[]).includes(date);await cfg({extraDates:{[bid]:on?fs.arrayRemove(date):fs.arrayUnion(date)}});re()};
 $("#always").onclick=async()=>{await cfg({barbers:C.barbers.map(b=>b.id==bid?{...b,always:!b.always}:b)});re()};
 $("#saveClose").onclick=async()=>{await cfg({overrides:{[date]:{close:$("#close").value}}});re()};
-function fillCfg(){$("#pc").value=C.services.corte.price;$("#pb").value=C.services.barba.price;$("#du").value=C.duration;$("#op").value=C.open;$("#cl").value=C.close}
+function fillCfg(){$("#pc").value=C.services.corte.price;$("#pb").value=C.services.barba.price;$("#du").value=C.duration;setT("#op",C.open);setT("#cl",C.close)}
 $("#save").onclick=async()=>{await cfg({duration:+$("#du").value,open:$("#op").value,close:$("#cl").value,services:{corte:{name:"Corte",price:+$("#pc").value},barba:{name:"Corte + barba",price:+$("#pb").value}}});$("#cmsg").textContent="Guardado";re()};
 $("#addB").onclick=async()=>{const name=$("#bn").value.trim(),u=$("#bu").value.trim().toLowerCase().replace(/[^a-z0-9]/g,""),p=$("#bp").value;if(!name||!u||p.length<6)return alert("Completa nombre, usuario y contraseña de 6+ caracteres");
  try{const a2=au.getAuth(secApp()),c=await au.createUserWithEmailAndPassword(a2,u+DOM,p);await au.signOut(a2);
